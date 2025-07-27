@@ -353,8 +353,8 @@ public class MergedInventory : InventoryBase {
         public void Open() {
             var player = api.World.Player;
             if (!Inventory.HasOpened(player)) {
-                player.InventoryManager.OpenInventory(Inventory);
                 SendPacket(api, Position, open: true);
+                player.InventoryManager.OpenInventory(Inventory);
             }
             api.Gui.PlaySound(openSound, randomizePitch: true);
         }

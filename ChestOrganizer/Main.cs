@@ -4,6 +4,7 @@ using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
@@ -44,7 +45,7 @@ public class Main : ModSystem {
         float rangesq = range * range;
         var eyePos = player.Entity.Pos.XYZ.Add(player.Entity.LocalEyePos - 0.5f);
         var accessor = api.World.BlockAccessor;
-        List<BlockEntityGenericTypedContainer> chests = new();
+        List<BlockEntityOpenableContainer> chests = new();
 
         accessor.WalkBlocks((eyePos - range).AsBlockPos, (eyePos + (range + 1.0f)).AsBlockPos, Step);
         MergedInventory.MergeRange(chests, api);
@@ -54,10 +55,13 @@ public class Main : ModSystem {
 
         void Step(Block b, int x, int y, int z) {
             if (eyePos.SquareDistanceTo(x, y, z) > rangesq) return;
-            var entity = accessor.GetBlockEntity<BlockEntityGenericTypedContainer>(new(x, y, z));
-            bool locked = reinforcement.IsLockedForInteract(new(x, y, z), player);
+            var entity = accessor.GetBlockEntity<BlockEntityOpenableContainer>(new BlockPos(x, y, z));
+            var locked = reinforcement.IsLockedForInteract(new BlockPos(x, y, z), player);
             if (!locked && (!entity?.Inventory.HasOpened(player) ?? false)) {
-                chests.Add(entity);
+                if (entity is BlockEntityGenericTypedContainer || entity.GetType().Name == "BETreeHollowPlaced")
+                {
+                    chests.Add(entity);
+                }
             }
         }
     }
